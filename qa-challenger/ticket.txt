@@ -1,0 +1,4 @@
+Feature: User Login
+Description: Users should be able to login to the system.
+Priority: High
+Actors: Guest user, Registered user

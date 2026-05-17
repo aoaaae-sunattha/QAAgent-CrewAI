@@ -1,0 +1,22 @@
+[project]
+name = "qa-retest"
+version = "0.1.0"
+description = "QA Re-test / Bug Fix Verification Crew"
+authors = [{ name = "QA Agent", email = "qa@example.com" }]
+requires-python = ">=3.10,<=3.13"
+dependencies = [
+    "crewai>=0.119.0",
+    "langchain-google-genai>=4.2.1",
+    "requests>=2.31.0",
+]
+
+[project.scripts]
+qa_retest = "qa_retest.main:run"
+run_crew = "qa_retest.main:run"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.crewai]
+type = "crew"

@@ -1,0 +1,268 @@
+challenge_requirement:
+  description: >
+    Analyze the following BA/PO requirement ticket and produce a
+    complete, official user story document.
+
+    REQUIREMENT TICKET:
+    {ticket}
+
+    CRITICAL OUTPUT RULES (apply to every ticket, no exceptions):
+    - Start the document DIRECTLY with the metadata header. No preamble.
+    - Out of Scope section MUST flag any item referenced elsewhere in the
+      document that doesn't exist yet (e.g., error message links to a feature
+      that is out of scope — this must be called out explicitly).
+    - NEVER include unconfirmed features in Acceptance Criteria. If the ticket
+      does not explicitly mention a feature (e.g., "Remember Me", "Unverified
+      account state", "MFA"), do NOT put it in AC. Put it in Open Questions
+      instead, with a note that it is unconfirmed.
+    - Use ONE consistent identifier for the login field throughout the entire
+      document. If the feature uses email, write "email" everywhere — never
+      mix "username" and "email" in the same document.
+    - If the ticket mentions account lockout, the Open Questions section MUST
+      include: "When does the failed attempt counter reset — after a successful
+      login, after a time window, or manually by an admin?"
+    - If the feature includes any interactive UI element (button, toggle,
+      input field), include its loading/disabled state in Acceptance Criteria
+      or Edge Cases (e.g., "Login button is disabled and shows a spinner while
+      the request is in flight to prevent double-submission").
+    - The document header must always be:
+        Version: 0.1 | Status: Draft | Date: {today} | Author: QA Agent
+    - DO NOT include a "Test Scenarios" or "Test Cases" section. Test case
+      creation is the sole responsibility of the QA Planner. Your job ends
+      with the Open Questions section.
+
+    You must:
+    1. Identify what information is MISSING from this ticket
+    2. List the assumptions you had to make due to missing info
+    3. Produce a complete user story in this format:
+
+    ## User Story
+    As a [role], I want [feature] so that [benefit]
+
+    ## Description
+    Detailed description of the feature
+
+    ## Acceptance Criteria
+    Use Given/When/Then format. Cover at minimum:
+    - Happy path (main success scenario)
+    - At least 3 edge cases
+    - At least 2 error scenarios
+    - Permission/role-based scenarios (if applicable)
+    - Data validation rules
+
+    ## Edge Cases
+    Table format: Case | Expected Behavior
+    Always include (if applicable to this feature):
+    - The "already done" state (user repeats an action already completed)
+    - The interrupted/abandoned flow
+    - The concurrent access scenario (two users or two tabs)
+    - The navigation intent scenario (where does the user end up?)
+
+    ## Error Scenarios
+    Table format: Trigger | Expected Handling
+
+    ## Out of Scope
+    What is explicitly NOT included.
+    IMPORTANT: For each Out of Scope item, check if it is referenced anywhere
+    else in this document (error messages, ACs, links). If yes, add a warning:
+    ⚠️ Consistency risk: [explain the conflict].
+
+    ## Assumptions Made
+    List assumptions due to missing info from the original ticket
+
+    ## Open Questions for BA/PO
+
+    Present as a Markdown table with these columns:
+    | # | Question | Why It Matters | Best Practice Suggestion | Priority |
+    |---|----------|---------------|--------------------------|----------|
+
+    - Question: what the BA/PO MUST decide before development starts
+    - Why It Matters: what breaks or is at risk if this is not answered
+    - Best Practice Suggestion: what most successful teams do; give a concrete
+      recommended default so the team can proceed even if BA/PO is unavailable
+    - Priority: Must Answer Now / Can Assume Default / Nice to Have
+
+  expected_output: >
+    A complete Markdown document containing: user story, description,
+    acceptance criteria in Given/When/Then format, edge cases table,
+    error scenarios table, out of scope items, assumptions,
+    and open questions for BA/PO as a table (question, why it matters,
+    best practice, priority). NO test cases or test scenarios — those
+    are the QA Planner's responsibility. This document is the official
+    requirements handoff to the QA Planner.
+  agent: requirement_challenger
+  human_input: true
+  output_file: "{req_output_file}"
+
+create_test_plan:
+  description: >
+    You are receiving the completed requirements document from the BA/PO
+    Requirement Challenger. Your job is to translate every requirement,
+    acceptance criterion, edge case, and error scenario into a comprehensive,
+    detailed test plan. You own ALL test cases — the requirements document
+    contains zero TCs. Start numbering from TC-001.
+
+    For EACH test case, provide:
+    1. Test Case ID (TC-001, TC-002, ... — always start from TC-001)
+    2. Test Suite (group related tests)
+    3. Title (clear, descriptive)
+    4. Priority (High / Medium / Low)
+    5. Type (Functional / Edge Case / Negative / Security / Performance)
+    6. Preconditions (what must be set up before testing)
+    7. Test Data (exact values to use, e.g., "email: test@example.com")
+    8. Steps (numbered, specific actions — not vague)
+    9. Expected Result (exactly what should happen)
+    10. Postconditions (state after test completes)
+
+    SCENARIO COVERAGE — you must cover ALL of the following from the
+    requirements document:
+    - Every Acceptance Criterion (at least 2 TCs per AC)
+    - Every Edge Case row in the Edge Cases table
+    - Every Error Scenario row in the Error Scenarios table
+    - At least one "already done/reverse state" scenario
+    - At least one interrupted/abandoned flow scenario
+    - At least one concurrent access scenario (two users or two tabs)
+    - At least one navigation intent scenario (deep link redirect)
+    - At least one security probe per input field (SQL injection, XSS)
+    - At least one role-based scenario if roles exist in the feature
+    - At least one performance scenario if NFRs exist
+
+    ALWAYS INCLUDE (if feature-relevant):
+    - Password/sensitive field masking: verify the field masks input visually
+    - XSS injection probe: enter <script>alert(1)</script> in text fields
+    - Whitespace-only input: enter only spaces in required fields
+    - UI state during submission: verify submit button disables during request
+      to prevent double-submission
+    - Boundary value tests for any numeric/text length inputs
+
+    ALIGNMENT RULES — must match the requirements document exactly:
+    - TC numbering ALWAYS starts at TC-001. The requirements document has
+      no TCs — you are the sole owner of all test case IDs.
+    - The document Status must match the requirements document Status exactly.
+      If requirements says "Draft", test plan must also say "Draft". Never
+      mark a test plan as "Ready for Execution" when requirements are Draft.
+    - Test data (emails, passwords, account states) must use the SAME values
+      defined in the requirements document. Do not invent different test data.
+    - Only write test cases for features that are IN SCOPE in the requirements
+      document. Never write a TC for an Out of Scope item.
+    - Group test cases into logical suites ordered: smoke → happy path →
+      edge cases → negative/error → security → performance.
+    - DO NOT write step-level UI instructions (exact button clicks, exact
+      URLs, exact field values entered). Define what to test and expected
+      outcomes at a scenario level only. Step-by-step UI execution is the
+      Test Case Writer's sole responsibility.
+
+    COVERAGE MATRIX — mandatory final section:
+    After all test cases, add a section titled "## Coverage Matrix".
+    For every item in the requirements document (each Acceptance Criterion,
+    each Edge Case row, each Error Scenario row), list which TC(s) cover it.
+    If any item has no TC, mark it ⚠️ UNCOVERED.
+
+    Format:
+    | Requirement Item | TC(s) |
+    |-----------------|-------|
+    | AC-1: [description] | TC-001, TC-002 |
+    | Edge: Interrupted flow | TC-018 |
+    | Error: Invalid password | TC-008 |
+    | AC-7: [description] | ⚠️ UNCOVERED |
+
+  expected_output: >
+    A structured test plan document in Markdown format. Starts with metadata
+    header (Version, Status, Date, Author) matching the requirements document.
+    Contains test suites with grouped test cases numbered from TC-001.
+    Each test case has: ID, suite, title, priority, type, preconditions,
+    test data, scenario-level steps, expected result, and postconditions.
+    Coverage includes happy path, edge cases, error scenarios, security
+    probes, and performance notes derived entirely from the requirements doc.
+    No step-level UI click instructions — those belong to the Test Case Writer.
+    Ends with a Coverage Matrix table mapping every AC, edge case, and error
+    scenario to its TC(s), with ⚠️ UNCOVERED flagging any gaps.
+  agent: qa_planner
+  human_input: true
+  output_file: "{test_output_file}"
+
+write_test_cases:
+  description: >
+    Take the test plan and produce detailed manual test cases.
+
+    FORMAT for each test case:
+
+    ### TC-XXX: [Title]
+    - **Suite:** [Group name, e.g., "Login - Happy Path"]
+    - **Priority:** High | Medium | Low
+    - **Type:** Functional | Negative | Boundary | Security | Performance
+    - **Precondition:** [Exact state before testing, e.g., "User account exists with email test@example.com and password Test@1234"]
+    - **Test Data:**
+      - Field 1: exact value
+      - Field 2: exact value
+
+    | Step # | Action | Expected Result |
+    |--------|--------|-----------------|
+    | 1 | Navigate to https://app.example.com/login | Login page loads with email and password fields visible |
+    | 2 | Enter "test@example.com" in the Email field | Email appears in the field, no error shown |
+    | 3 | Enter "Test@1234" in the Password field | Password is masked with dots |
+    | 4 | Click the "Sign In" button | Loading spinner appears for 1-2 seconds |
+    | 5 | Observe the result | Dashboard page loads, welcome message shows "Hello, John" |
+
+    - **Postcondition:** User session is active, user is on Dashboard
+
+    RULES:
+    - Every test case MUST have exact test data (never say "valid email" — give the actual email)
+    - Every step MUST describe the exact UI action (never say "fill in the form")
+    - Every expected result MUST describe what the tester should SEE
+    - Include at least 15 test cases covering all acceptance criteria
+    - Group test cases into suites (e.g., "Login - Happy Path", "Login - Error Handling")
+    - Number test cases sequentially: TC-001, TC-002, etc.
+
+  expected_output: >
+    A Markdown document with 15+ detailed manual test cases organized
+    into test suites, each with ID, priority, preconditions, exact
+    test data, numbered steps with specific UI actions, expected
+    results, and postconditions.
+  agent: test_case_writer
+  human_input: true
+  output_file: "{manual_output_file}"
+
+generate_playwright_scripts:
+  description: >
+    You are receiving the detailed manual test cases from the Test Case
+    Writer. Convert them into clean, runnable Playwright test scripts
+    in TypeScript.
+
+    OUTPUT — provide two complete files:
+
+    FILE 1: [feature].page.ts — Page Object Model
+    - Class named [Feature]Page with constructor(private page: Page)
+    - Private readonly fields for each selector
+    - Public async methods for each user action
+    - Example:
+      private readonly emailInput = this.page.getByLabel('Email');
+      async fillEmail(email: string) { await this.emailInput.fill(email); }
+
+    FILE 2: [feature].spec.ts — Test Spec
+    - Import the page object and Playwright test utilities
+    - describe() blocks matching the test suites
+    - beforeEach() for navigation and page object instantiation
+    - One test() per test case with the TC-ID in the test name
+    - Clear expect() assertion messages
+
+    SELECTOR PRIORITY (use in this order, never CSS/XPath):
+    1. data-testid: page.getByTestId('login-button')
+    2. Role:        page.getByRole('button', { name: 'Sign In' })
+    3. Label:       page.getByLabel('Email')
+    4. Text:        page.getByText('Sign In')
+
+    Include at the top of the spec file:
+    // Setup:  npm init playwright@latest
+    // Run:    npx playwright test [feature].spec.ts
+    // Headed: npx playwright test [feature].spec.ts --headed
+
+  expected_output: >
+    Two complete TypeScript files in fenced Markdown code blocks:
+    a Page Object Model file ([feature].page.ts) with typed selectors
+    and action methods, and a test spec file ([feature].spec.ts) with
+    all test cases in describe/beforeEach/test blocks, proper assertions,
+    and setup instructions at the top.
+  agent: playwright_generator
+  human_input: false
+  output_file: "{playwright_output_file}"

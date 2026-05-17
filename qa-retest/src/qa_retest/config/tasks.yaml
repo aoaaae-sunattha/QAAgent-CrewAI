@@ -1,0 +1,100 @@
+analyze_changes:
+  description: >
+    Analyze the following bug fix information and produce a structured
+    re-test summary document.
+
+    BUG TICKET:
+    {bug_ticket}
+
+    GITHUB PR URL:
+    {pr_url}
+
+    If a PR URL is provided (not "No PR URL provided"), use the
+    Read GitHub Pull Request Diff tool to fetch the actual diff.
+
+    Produce the following sections:
+
+    ## Bug Summary
+    What was the bug? What did users experience?
+
+    ## Root Cause
+    Based on the code diff (if available), what was causing the bug?
+    If no PR URL, state what is known from the ticket.
+
+    ## What Changed
+    List every file changed and explain what each change does in plain
+    English (functional impact, not technical description).
+
+    ## How to Reproduce (Before Fix)
+    Step-by-step reproduction of the original bug so a tester can
+    confirm it existed.
+
+    ## Verification Plan
+    What specifically needs to be tested to confirm the fix works.
+
+    ## Regression Risk Areas
+    What other features might be affected by this change and why.
+
+    ## Re-test Scope
+    Minimum set of scenarios needed (use categories: Fix Verification,
+    Boundary, Regression).
+
+    Document header must be:
+    Version: 0.1 | Status: Draft | Date: {today} | Author: QA Agent (Re-test)
+
+  expected_output: >
+    A structured Markdown re-test summary document with: header metadata,
+    bug summary, root cause analysis, plain-English change description,
+    reproduction steps, verification plan, regression risk areas,
+    and categorized re-test scope. Saved to the specified output file.
+  agent: retest_analyzer
+  output_file: "{retest_summary_file}"
+
+write_retest_cases:
+  description: >
+    Based on the re-test summary, write targeted verification test cases.
+
+    Use RT-001, RT-002, ... numbering (not TC-001 — these are re-test cases).
+
+    Organize into three categories:
+
+    ### Fix Verification (2-3 cases)
+    Reproduce the original bug steps, confirm the bug no longer occurs.
+    At least one case MUST reproduce the exact reported scenario.
+
+    ### Boundary Testing (1-2 cases)
+    Test edge cases around the fix (e.g., if a button was fixed,
+    test rapid double-click, test with slow network, etc.)
+
+    ### Regression Check (2-3 cases)
+    Test nearby features that could be affected by the change.
+
+    FORMAT for each test case:
+
+    ### RT-XXX: [Title]
+    - **Category:** Fix Verification | Boundary | Regression
+    - **Priority:** High | Medium | Low
+    - **Precondition:** [Exact state required]
+    - **Test Data:**
+      - [Field]: [exact value]
+
+    | Step # | Action | Expected Result |
+    |--------|--------|-----------------|
+    | 1 | [Exact action with exact element names] | [Exact visual result] |
+
+    - **Postcondition:** [System state after test]
+
+    RULES:
+    - Use the same exact test data values from the re-test summary
+    - Every step must name the exact UI element
+    - Steps must be executable without guessing
+
+  expected_output: >
+    A Markdown document with 5-10 targeted re-test cases organized into
+    Fix Verification, Boundary Testing, and Regression Check categories.
+    Each case has: RT-ID, category, priority, exact preconditions, exact
+    test data, numbered step-level UI instructions, expected results,
+    and postconditions.
+  agent: retest_case_writer
+  human_input: true
+  output_file: "{retest_cases_file}"
